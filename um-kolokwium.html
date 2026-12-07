@@ -101,7 +101,7 @@ td, th { border: 1px solid var(--line); padding: 3px 10px; text-align: center; }
   <h1>Uczenie maszynowe — kolokwium 1</h1>
   <button class="theme" id="theme" type="button">Motyw</button>
 </header>
-<p class="src">Notatka z rozwiązań Lab 1–4. Przykład: <code>titanic.csv</code>. W nowym zbiorze zmień tylko nazwy kolumn.</p>
+<p class="src">Notatka z rozwiązań Lab 1–4. Przykład: <code>titanic.csv</code>. W nowym zbiorze zmień nazwy kolumn i to, co mówi pomarańczowa ramka <b>Zmień</b>.</p>
 
 <section id="start">
   <h2>Jak czytać tę stronę</h2>
@@ -177,7 +177,7 @@ df.head()</code></pre></div>
     <summary>Tekst w liczbach: kolumna z liczbami ma typ <code>object</code> / <code>str</code> <span class="extra">spoza rozwiązań</span></summary>
     <p><b>1. Zobacz, jaki tekst tam siedzi.</b> Potrzebne, gdy zadanie pyta, w jakiej postaci są braki.</p>
 <div class="code"><pre><code data-run="extra">liczby = pd.to_numeric(df['Age'], errors='coerce')   # próbna zamiana: tekst staje się NaN, df się nie zmienia
-df['Age'][liczby.isna()].unique()   # co stało tam, gdzie wyszedł NaN, np. ['?']</code></pre></div>
+df['Age'][liczby.isna()].value_counts()   # jaki tekst stał tam, gdzie wyszedł NaN, i ile razy, np. ? 15</code></pre></div>
     <p><b>2. Zamień kolumnę na liczby.</b> Zmień <code>Age</code> na swoją kolumnę. Kilka takich kolumn → jedna linia na kolumnę.<br>
     Tylko kolumny z liczbami. Kolumna z tekstem (Sex) zamieniłaby się w same NaN.</p>
 <div class="code"><pre><code data-run="extra">df['Age'] = pd.to_numeric(df['Age'], errors='coerce')   # tekst, którego nie da się zamienić na liczbę, np. „?”, staje się NaN
@@ -186,9 +186,11 @@ df.info()</code></pre></div>
   </details>
   <details id="j-ytekst" data-toc="y jako tekst (M/B)">
     <summary>y to tekst, np. M/B albo Yes/No</summary>
-    <p>Zamień y na 0 i 1 teraz, inaczej nie będzie jej w korelacji (krok 3). Klasa, której szukamy (chory, odejdzie), dostaje 1.<br>
-    Klucze przepisz z <code>unique()</code>, dokładnie tak samo zapisane.</p>
+    <p>Zamień y na 0 i 1 teraz, inaczej nie będzie jej w korelacji (krok 3).</p>
 <div class="code"><pre><code>df['diagnosis'].unique()</code></pre></div>
+    <div class="change"><b>Zmień:</b> <code>diagnosis</code> na nazwę swojej y.<br>
+    Klucze <code>'B'</code>, <code>'M'</code> przepisz z <code>unique()</code>, dokładnie tak samo zapisane.<br>
+    Klasa, której szukamy (chory, odejdzie), dostaje 1.</div>
 <div class="code"><pre><code>df['diagnosis'] = df['diagnosis'].map({'B': 0, 'M': 1})   # B łagodny, M złośliwy
 df['diagnosis'].value_counts()</code></pre></div>
     <p class="next"><b>Dalej:</b> <code>describe()</code> normalnie.</p>
@@ -231,26 +233,30 @@ plt.show()</code></pre></div>
   <ul>
     <li>1 (kolumna stała) → nic nie wnosi, usunąć z X w kroku 4.</li>
     <li>Prawie tyle, ile wierszy (ID, imię) → usunąć z X w kroku 4.</li>
-    <li>Więcej, niż powinno być (Sex ma 5 zamiast 2) → literówki albo wielkość liter, ramka niżej.</li>
+    <li>ID ma mniej różnych wartości niż wierszy (10000 przy 10020) → duplikaty, komórka z <code>duplicated()</code> niżej.</li>
+    <li>Więcej, niż powinno być (Sex ma 5 zamiast 2) → literówki, wielkość liter albo brak zapisany tekstem („?”, „brak”), ramka niżej.</li>
   </ul></div>
-  <details id="j-napisy" data-toc="Brudne napisy (Male/male)">
-    <summary>Brudne napisy: male, Male, „ male ” <span class="extra">spoza rozwiązań</span></summary>
+  <details id="j-napisy" data-toc="Brudne napisy (Male/male, ?)">
+    <summary>Brudne napisy: male, Male, „ male ”, „?” <span class="extra">spoza rozwiązań</span></summary>
     <p>Bez tego <code>get_dummies</code> zrobi z 2 płci 4 kolumny.</p>
 <div class="code"><pre><code data-run="extra">df['Sex'].unique()</code></pre></div>
 <div class="code"><pre><code data-run="extra">df['Sex'] = df['Sex'].str.strip().str.lower()   # bez spacji na brzegach, małe litery; NaN zostaje NaN
 df['Sex'].unique()</code></pre></div>
-    <p class="next"><b>Dalej:</b> <code>unique()</code> pokazuje już tylko 2 wartości.</p>
+    <p><b>Brak zapisany tekstem</b> („?”, „brak”, „-”) → NaN. Tylko gdy <code>unique()</code> wyżej go pokazuje.</p>
+<div class="code"><pre><code data-run="extra">df['Sex'] = df['Sex'].replace(['?', 'brak', '-'], np.nan)   # tekst, który znaczy „nie wiadomo”
+df['Sex'].unique()</code></pre></div>
+    <p>„Unknown” to zwykła kategoria, zostaw ją. Tak zrobiono w Lab 2 (stroke, smoking_status).</p>
+    <p class="next"><b>Dalej:</b> <code>unique()</code> pokazuje już tylko prawdziwe wartości i ewentualnie nan. Te braki uzupełnisz modą w kroku 6.</p>
   </details>
 <div class="code"><pre><code data-run="main">df.duplicated().sum()   # ile wierszy powtarza się w całości</code></pre></div>
   <p class="look"><b>Patrz:</b> więcej niż 0 → usuń je teraz, przed podziałem. Inaczej ten sam wiersz trafi do treningowego i testowego. <span class="extra">spoza rozwiązań</span></p>
 <div class="code"><pre><code data-run="extra">df = df.drop_duplicates()</code></pre></div>
 <div class="code"><pre><code data-run="main">df.isna().sum()</code></pre></div>
-<div class="code"><pre><code data-run="main">df.isna().mean() * 100</code></pre></div>
-  <div class="look"><b>Patrz:</b> procent braków w każdej kolumnie.
-  <ul>
-    <li>Niewiele braków → uzupełnić w kroku 6, dopiero po podziale.</li>
-    <li>Większość pusta (Cabin ok. 77%) → usunąć kolumnę w kroku 4.</li>
-  </ul></div>
+  <p class="look"><b>Patrz:</b> ile braków w każdej kolumnie, już razem z „?” i -1 zamienionymi na NaN.</p>
+  <p>Przykład do Markdown, gdy zadanie pyta, gdzie i w jakiej postaci są braki:</p>
+<div class="code"><pre><code>Braki (NaN po zamianie): Age ..., Fare ..., Embarked ...
+Postać: puste komórki w Embarked, „?” w Age (... razy), 999 w Fare (... razy).
+Duplikaty: ... wierszy, usunięto przed podziałem, żeby ten sam wiersz nie trafił do obu zbiorów.</code></pre></div>
   <p class="src">Lab 1, Lab 2, Lab 4</p>
 </section>
 
@@ -279,14 +285,16 @@ c[c.abs() &gt; 0.1]   # tylko cechy z wyraźnym związkiem</code></pre></div>
   <h2>4. Zmienne X i y</h2>
   <p class="po"><b>Po co:</b> X to cechy (zmienne niezależne), y to wartość docelowa (zmienna zależna).<br>
   Usuwamy kolumny, które nic nie mówią o wyniku albo są prawie puste.</p>
-<div class="code"><pre><code data-run="main">df.nunique()</code></pre></div>
-  <p class="look"><b>Patrz:</b> nazwy kolumn i ile mają różnych wartości. ID i imię mają prawie tyle, ile wierszy. Kolumna stała ma 1.</p>
 <div class="code"><pre><code data-run="main">df.isna().mean() * 100</code></pre></div>
-  <p class="look"><b>Patrz:</b> kolumna prawie pusta (Cabin ok. 77%).</p>
+  <div class="look"><b>Patrz:</b> procent braków w każdej kolumnie.
+  <ul>
+    <li>Niewiele braków → uzupełnisz w kroku 6, dopiero po podziale.</li>
+    <li>Większość pusta (Cabin ok. 77%) → usuń kolumnę niżej.</li>
+  </ul></div>
   <div class="change"><b>Zmień:</b> najpierw zdecyduj, potem wpisz do kodu.<br>
   <b>y</b> = kolumna, o którą pyta zadanie („czy pasażer przeżył” → Survived).
   Podpowiada nazwa: Survived, stroke, Potability, Exited, diagnosis. Często to ostatnia kolumna.<br>
-  <b>Do usunięcia z X</b> — patrz dwa wyniki wyżej. Usuń:
+  <b>Do usunięcia z X</b> — patrz <code>nunique()</code> z kroku 2 i procent braków wyżej. Usuń:
   <ul>
     <li>samą kolumnę y;</li>
     <li>numer wiersza albo identyfikator: nazwa z „id”, „Id”, „Number”, wartości 1, 2, 3… (PassengerId, CustomerId, RowNumber);</li>
@@ -312,6 +320,8 @@ X.head()</code></pre></div>
     <li>Mniej więcej po równo → accuracy jest w porządku.</li>
     <li>Jedna klasa wyraźnie mniejsza → <code>class_weight='balanced'</code> (krok 10) i recall, F1 zamiast accuracy (krok 11).</li>
   </ul></div>
+  <p>Przykład zdania do Markdown:</p>
+<div class="code"><pre><code>Usunięto PassengerId (numer wiersza), Name i Ticket (inne w każdym wierszu) oraz Cabin (ok. 77% braków).</code></pre></div>
   <p class="src">Lab 4, ćw. 1 i samodzielne 3–4</p>
 </section>
 
@@ -327,8 +337,7 @@ X.head()</code></pre></div>
     stratify=y           # te same proporcje klas w obu zbiorach
 )
 X_train.shape, X_test.shape</code></pre></div>
-<div class="code"><pre><code data-run="main">X_train.isna().sum()</code></pre></div>
-  <div class="check"><b>Sprawdź:</b> 80% i 20% wierszy. Braki są w obu zbiorach.</div>
+  <div class="check"><b>Sprawdź:</b> 80% i 20% wierszy.</div>
   <p class="src">Lab 4, ćw. 1</p>
 </section>
 
@@ -390,7 +399,7 @@ X_test1 = X_test.copy()</code></pre></div>
     <li><b>Kolumna, <code>bins</code>, <code>labels</code></b> — z treści zadania.</li>
     <li>Zapis (0, 30] znaczy: większe od 0, do 30 włącznie. Tak dzieli <code>pd.cut</code> domyślnie, więc (0, 30], (30, 45] → <code>bins = [0, 30, 45, …]</code>.</li>
     <li><code>labels</code> ma o jeden element mniej niż <code>bins</code>. Nazwy przepisz z zadania.</li>
-    <li><b>Zadanie nie każe grupować?</b> Pomiń ten krok. Wtedy w kroku 8 usuń <code>'AgeGroup'</code> z <code>category_columns</code>, a w kroku 9 dodaj Age do <code>num_col</code>.</li>
+    <li><b>Zadanie nie każe grupować?</b> Pomiń ten krok. Wtedy w kroku 8 usuń <code>'AgeGroup'</code> z <code>category_columns</code>. Age zostaje liczbą, krok 9 sam ją przeskaluje.</li>
   </ul></div>
 <div class="code"><pre><code data-run="main">X_train['Age'].min(), X_train['Age'].max()</code></pre></div>
   <p class="look"><b>Patrz:</b> pierwsza granica w <code>bins</code> ma być mniejsza od min, ostatnia większa od max. Inaczej część osób nie trafi do żadnej grupy.</p>
@@ -408,13 +417,15 @@ X_test['AgeGroup'] = pd.cut(X_test['Age'], bins=bins, labels=labels)</code></pre
 X_test = X_test.drop(columns=['Age'])
 X_train.head()</code></pre></div>
   <div class="check"><b>Sprawdź:</b> nie ma kolumny Age, jest AgeGroup.</div>
+  <p>Przykład zdania do Markdown:</p>
+<div class="code"><pre><code>Age podzielono na grupy z zadania przez pd.cut. Kolumnę Age usunięto, bo AgeGroup niesie tę samą informację.</code></pre></div>
   <details id="j-family" data-toc="FamilySize (titanic)">
     <summary>Zadanie każe zrobić FamilySize (titanic)</summary>
 <div class="code"><pre><code data-run="extra">X_train['FamilySize'] = X_train['SibSp'] + X_train['Parch'] + 1   # +1 to sam pasażer
 X_test['FamilySize'] = X_test['SibSp'] + X_test['Parch'] + 1
 X_train = X_train.drop(columns=['SibSp', 'Parch'])   # zastąpione przez FamilySize
 X_test = X_test.drop(columns=['SibSp', 'Parch'])</code></pre></div>
-    <p class="next"><b>Dalej:</b> w kroku 9 w <code>num_col</code> wpisz FamilySize zamiast SibSp i Parch.</p>
+    <p class="next"><b>Dalej:</b> krok 8 normalnie. Krok 9 sam weźmie FamilySize do skalowania.</p>
     <p class="src">Lab 3, ćw. 1; Lab 4, model 2</p>
   </details>
   <details id="j-bmi" data-toc="Kategorie BMI">
@@ -482,12 +493,12 @@ le.classes_</code></pre></div>
   <h2>9. Skalowanie (standaryzacja Z-score)</h2>
   <p class="po"><b>Po co:</b> cechy o dużych liczbach (Fare) dominowałyby nad małymi.<br>
   Po standaryzacji każda cecha ma średnią 0 i odchylenie 1.<br>
-  Skalujemy tylko kolumny liczbowe, nie kolumny 0/1.</p>
-<div class="code"><pre><code data-run="main">X_train.head()</code></pre></div>
-  <p class="change"><b>Zmień:</b> do <code>num_col</code> wpisz <b>każdą</b> kolumnę z <code>head()</code>, w której są inne liczby niż 0 i 1.<br>
-  Także małe liczby: liczba produktów 1–4, lata 0–10. Bez kolumn 0/1.</p>
-<div class="code"><pre><code data-run="main">num_col = ['Fare', 'SibSp', 'Parch']
-scaler = StandardScaler()
+  Skalujemy <b>wszystkie</b> kolumny liczbowe, niezależnie od korelacji. Kolumn 0/1 nie skalujemy.</p>
+<div class="code"><pre><code data-run="main">num_col = list(X_train.columns[X_train.nunique() &gt; 2])   # więcej niż 2 różne wartości, czyli nie kolumna 0/1
+num_col</code></pre></div>
+  <p class="look"><b>Patrz:</b> lista kolumn do skalowania, nic nie wpisujesz ręcznie. <code>head()</code> chowa środkowe kolumny za „...”, dlatego lista z komendy.<br>
+  Nie ma w niej kolumn 0/1 (Sex_male, AgeGroup_…).</p>
+<div class="code"><pre><code data-run="main">scaler = StandardScaler()
 X_train[num_col] = scaler.fit_transform(X_train[num_col])
 X_test[num_col] = scaler.transform(X_test[num_col])   # bez fit: średnia i odchylenie z treningowego</code></pre></div>
 <div class="code"><pre><code data-run="main">X_train[num_col].describe().round(2)   # round(2): bez zapisu typu -3.03e-16</code></pre></div>
@@ -548,8 +559,13 @@ model.fit(X_train, y_train)</code></pre></div>
   <p class="change"><b>B. Jedna klasa wyraźnie mniejsza</b> (np. bank 80/20, stroke 95/5):</p>
 <div class="code"><pre><code data-run="extra">model = LogisticRegression(max_iter=1000, class_weight='balanced')   # rzadka klasa dostaje większą wagę
 model.fit(X_train, y_train)</code></pre></div>
-  <p class="look">„Dobierz parametry” w zadaniu = wybierz A albo B i napisz dlaczego.<br>
-  Nie wiesz? Uruchom A i B po kolei, każdy z krokiem 11. Zostaw ten z wyższym recall i F1.</p>
+  <p class="look">„Standardowe parametry” w zadaniu = komórka A. <code>max_iter=1000</code> nie zmienia modelu, daje tylko więcej kroków, żeby algorytm się zbiegł.<br>
+  „Dobierz parametry” w zadaniu = wybierz A albo B i napisz dlaczego.<br>
+  Nie wiesz? Uruchom A i krok 11, zapisz recall i F1 w Markdown.<br>
+  Potem B i krok 11 jeszcze raz: B nadpisuje <code>model</code>.<br>
+  Lepszy był A → uruchom A ponownie, żeby to on był w <code>model</code>.</p>
+  <p>Przykład zdania do Markdown:</p>
+<div class="code"><pre><code>Klasy są mniej więcej po równo (62% i 38%), więc model ze standardowymi parametrami, bez class_weight.</code></pre></div>
   <details id="j-grid" data-toc="Szukanie C (GridSearch)">
     <summary>Zadanie każe znaleźć najlepsze parametry (GridSearch)</summary>
     <p><b>C</b> to siła regularyzacji: małe C — silniejsza, duże C — słabsza. Domyślnie C = 1.<br>
@@ -583,8 +599,8 @@ print('F1:', f1_score(y_test, y_pred))</code></pre></div>
 <div class="code"><pre><code data-run="main">print(classification_report(y_test, y_pred))</code></pre></div>
   <ul>
     <li><b>Accuracy</b> — jaki procent wszystkich odpowiedzi jest trafny.</li>
-    <li><b>Precision</b> — ile z przewidzianych „1” to naprawdę 1.</li>
-    <li><b>Recall</b> — ile prawdziwych „1” model znalazł.</li>
+    <li><b>Precision</b> — ile z przewidzianych „1” to naprawdę 1. Psują ją fałszywe alarmy (FP).</li>
+    <li><b>Recall</b> — ile prawdziwych „1” model znalazł. Psują go przeoczone (FN).</li>
     <li><b>F1</b> — jedna liczba łącząca precision i recall.</li>
   </ul>
 <div class="code"><pre><code data-run="main">cm = confusion_matrix(y_test, y_pred)
@@ -600,7 +616,6 @@ plt.show()</code></pre></div>
 print('Klasa 1 w teście:', tp + fn)
 print('Znalezione (TP):', tp, '| przeoczone (FN):', fn, '| fałszywe alarmy (FP):', fp)
 print('Accuracy modelu, który zawsze mówi 0:', round((tn + fp) / (tn + fp + fn + tp), 2))</code></pre></div>
-  <p class="look"><b>Patrz:</b> dużo przeoczonych (FN) → niski recall. Dużo fałszywych alarmów (FP) → niska precision.</p>
 <div class="code"><pre><code data-run="main">auc = roc_auc_score(y_test, y_prob)   # z prawdopodobieństw, nie z y_pred
 fpr, tpr, _ = roc_curve(y_test, y_prob)
 plt.figure(figsize=(6, 5))
@@ -616,23 +631,34 @@ plt.show()</code></pre></div>
   <div class="po"><b>Którą metrykę wybrać:</b>
   <ol>
     <li>Nazwij FN i FP słowami zadania. Bank: FN = klient odszedł, a model mówił „zostanie”. FP = model mówił „odejdzie”, a klient został.</li>
-    <li>Która pomyłka kosztuje więcej? Droższe FN (stracony klient, przeoczony chory) → <b>recall</b>. Droższe FP (każdy alarm to drogie działanie) → <b>precision</b>. Obie ważne → <b>F1</b>.</li>
+    <li>Która pomyłka kosztuje więcej?<br>
+    Droższe FN → <b>recall</b>. Medycyna (guz, udar), odejście klienta: nie wolno przeoczyć.<br>
+    Droższe FP → <b>precision</b>. Każdy alarm to drogie działanie.<br>
+    Obie ważne → <b>F1</b>.</li>
     <li>Klasy niezbalansowane → nie accuracy. Model, który zawsze mówi „0”, ma wysokie accuracy (komórka z <code>cm.ravel()</code> wyżej), a recall 0.</li>
     <li>Klasy po równo → accuracy wystarczy.</li>
   </ol>
   Wynik może się różnić od kolegów, bo zależy od losowego podziału.</div>
+  <p>Przykład zdania do Markdown:</p>
+<div class="code"><pre><code>Najważniejszy jest recall, bo FN to złośliwy guz uznany za łagodny i chory nie dostaje leczenia.
+FP oznacza tylko dodatkowe badanie, więc kosztuje mniej.</code></pre></div>
   <p class="src">Lab 4, ćw. 1</p>
   <details id="j-dwa2" data-toc="Model 1 i porównanie">
     <summary>Dwa modele: Model 1 bez nowych cech i porównanie</summary>
     <p><b>Kiedy:</b> na końcu kroku 6 zrobiono kopię <code>X_train1</code>, <code>X_test1</code> (<a href="#j-dwa" class="jump">ramka „Dwa modele”</a>).</p>
-    <p>Kroki 8–10 na kopii, w jednej komórce. Bez kroku 7, więc Age, SibSp i Parch zostają liczbami i też je skalujemy.</p>
+    <p>Kroki 8–10 na kopii, w jednej komórce. Bez kroku 7, więc Age zostaje liczbą i trafia do <code>num_col1</code>.</p>
+    <div class="change"><b>Zmień:</b>
+    <ul>
+      <li><code>category_columns1</code> = twoje <code>category_columns</code> z kroku 8 bez nowych grup (AgeGroup, BMICategory).</li>
+      <li>Model 2 ma <code>class_weight='balanced'</code> → dopisz to samo w <code>model1</code>.</li>
+    </ul></div>
 <div class="code"><pre><code data-run="keep"># Model 1: bez nowych cech
 category_columns1 = ['Sex', 'Pclass', 'Embarked']   # bez AgeGroup
 X_train1 = pd.get_dummies(X_train1, columns=category_columns1, drop_first=True, dtype=int)
 X_test1 = pd.get_dummies(X_test1, columns=category_columns1, drop_first=True, dtype=int)
 X_test1 = X_test1.reindex(columns=X_train1.columns, fill_value=0)
 
-num_col1 = ['Age', 'SibSp', 'Parch', 'Fare']
+num_col1 = list(X_train1.columns[X_train1.nunique() &gt; 2])
 scaler1 = StandardScaler()
 X_train1[num_col1] = scaler1.fit_transform(X_train1[num_col1])
 X_test1[num_col1] = scaler1.transform(X_test1[num_col1])
@@ -673,11 +699,16 @@ print('Accuracy:', accuracy_score(y_test, y_pred), 'Recall:', recall_score(y_tes
 <section id="bledy">
   <h2>Błędy i co z nimi zrobić <span class="extra">spoza rozwiązań</span></h2>
   <ul>
+    <li><code>ModuleNotFoundError: No module named 'sklearn'</code> → krok 0, potem Kernel → Restart.</li>
+    <li><code>NameError: name 'X_train' is not defined</code> → komórki wyżej nie są uruchomione, np. po restarcie. Uruchom je: Run All Above.</li>
     <li><code>FileNotFoundError</code> → plik CSV nie leży obok notebooka albo literówka w nazwie.</li>
     <li><code>KeyError: 'Age'</code> → literówka albo kolumna już usunięta, bo komórkę uruchomiono drugi raz.</li>
     <li><code>'&lt;' not supported between instances of 'int' and 'str'</code> (przy <code>pd.cut</code>, <code>median</code>) → w kolumnie z liczbami jest tekst. Krok 2, <a href="#j-tekst" class="jump">ramka „Tekst w liczbach”</a>.</li>
+    <li><code>Bin labels must be one fewer than the number of bin edges</code> → w <code>pd.cut</code> <code>labels</code> ma mieć o 1 element mniej niż <code>bins</code>.</li>
+    <li><code>bins must increase monotonically</code> → granice w <code>bins</code> wpisz rosnąco.</li>
     <li><code>could not convert string to float</code> → została kolumna tekstowa (krok 8) albo tekst w kolumnie z liczbami (krok 2).</li>
     <li><code>Input X contains NaN</code> → nieuzupełniony brak, wróć do kroku 6 i <code>isna().sum()</code>.</li>
+    <li><code>Input y contains NaN</code> → braki w y (<a href="#j-ybrak" class="jump">ramka „Braki w y”</a>, krok 4) albo klucze w <code>map</code> inne niż w <code>unique()</code>.</li>
     <li><code>The feature names should match</code> → test ma inne kolumny niż trening, brakuje <code>reindex</code> w kroku 8.</li>
     <li><code>ConvergenceWarning</code> → większe <code>max_iter</code>.</li>
     <li><code>Precision is ill-defined</code> → model ani razu nie przewidział „1”, bo klasy są niezbalansowane. Dodaj <code>class_weight='balanced'</code>.</li>
