@@ -409,8 +409,8 @@ X_train['AgeGroup'] = pd.cut(X_train['Age'], bins=bins, labels=labels)
 X_test['AgeGroup'] = pd.cut(X_test['Age'], bins=bins, labels=labels)</code></pre></div>
 <div class="code"><pre><code data-run="main">X_train['AgeGroup'].value_counts()</code></pre></div>
   <p class="look"><b>Patrz:</b> każda grupa ma więcej niż 0 osób.</p>
-<div class="code"><pre><code data-run="main">X_train['AgeGroup'].isna().sum()   # osoby, które nie trafiły do żadnej grupy</code></pre></div>
-  <div class="check"><b>Sprawdź:</b> wynik 0.<br>
+<div class="code"><pre><code data-run="main">X_train['AgeGroup'].isna().sum(), X_test['AgeGroup'].isna().sum()   # osoby, które nie trafiły do żadnej grupy</code></pre></div>
+  <div class="check"><b>Sprawdź:</b> oba wyniki 0. Test też, bo <code>get_dummies</code> zrobi z NaN same zera bez błędu.<br>
   Nie 0 → jakiś wiek leży poza granicami <code>bins</code>. Popraw granice według min i max wyżej.</div>
   <p class="change"><b>Usuń kolumnę, z której zrobiono grupy</b> (Age). Grupa niesie tę samą informację. Tak zrobiono w Lab 4, model 2.</p>
 <div class="code"><pre><code data-run="main">X_train = X_train.drop(columns=['Age'])
@@ -643,6 +643,21 @@ plt.show()</code></pre></div>
 <div class="code"><pre><code>Najważniejszy jest recall, bo FN to złośliwy guz uznany za łagodny i chory nie dostaje leczenia.
 FP oznacza tylko dodatkowe badanie, więc kosztuje mniej.</code></pre></div>
   <p class="src">Lab 4, ćw. 1</p>
+  <details id="j-coef" data-toc="Wpływ cech (coef_)">
+    <summary>Zadanie pyta, które cechy najbardziej wpływają na wynik</summary>
+<div class="code"><pre><code data-run="extra">coef_df = pd.DataFrame({'Feature': X_train.columns, 'Coefficient': model.coef_[0]})
+coef_df['Abs_Coefficient'] = coef_df['Coefficient'].abs()   # siła wpływu bez znaku
+coef_df.sort_values(by='Abs_Coefficient', ascending=False)</code></pre></div>
+    <div class="look"><b>Patrz:</b> na górze cechy z największym wpływem.
+    <ul>
+      <li>Coefficient dodatni → cecha zwiększa szansę klasy 1.</li>
+      <li>Ujemny → zwiększa szansę klasy 0.</li>
+      <li>Blisko 0 → prawie bez wpływu.</li>
+    </ul>
+    Wagi można porównywać, bo cechy są po standaryzacji.</div>
+    <p class="next"><b>Dalej:</b> w Markdown wymień 2–3 najważniejsze cechy i te bliskie zera.</p>
+    <p class="src">Lab 4, samodzielne 2 (water)</p>
+  </details>
   <details id="j-dwa2" data-toc="Model 1 i porównanie">
     <summary>Dwa modele: Model 1 bez nowych cech i porównanie</summary>
     <p><b>Kiedy:</b> na końcu kroku 6 zrobiono kopię <code>X_train1</code>, <code>X_test1</code> (<a href="#j-dwa" class="jump">ramka „Dwa modele”</a>).</p>
