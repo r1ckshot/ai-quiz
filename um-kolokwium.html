@@ -69,7 +69,7 @@ p { margin: 6px 0; }
 .check { background: var(--soft); border-radius: 8px; padding: 6px 10px; margin: 10px 0; }
 .check b { color: var(--ok); }
 .change { border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--card)); border-radius: 6px; padding: 6px 10px; margin: 8px 0; }
-.change b:first-child { color: var(--warn); }
+.change > b:first-child { color: var(--warn); }
 .next { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 8px; }
 .next b { color: var(--accent); }
 details[id] { scroll-margin-top: 10px; }
@@ -160,41 +160,34 @@ from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay</code></pre
   <p class="change"><b>Zmień:</b> nazwę pliku.</p>
 <div class="code"><pre><code data-run="main">df = pd.read_csv('titanic.csv')
 df.head()</code></pre></div>
-  <p class="look"><b>Patrz:</b> czy wartości wyglądają sensownie.<br>
-  „?”, „-”, „N/A” zamiast liczby to też braki → ramka „Inne braki” niżej.<br>
-  Wszystko w jednej kolumnie ze średnikami → ramka „Inne braki”.</p>
+  <div class="look"><b>Patrz:</b> czy wartości wyglądają sensownie.
+  <ul>
+    <li>Wszystko w jednej kolumnie, ze średnikami → ramka „Inne braki”, punkt A.</li>
+    <li>„?”, „-” zamiast liczby → ramka „Inne braki”, punkt B. <code>head()</code> pokazuje tylko 5 wierszy, więc to łapie <code>info()</code>.</li>
+  </ul></div>
 <div class="code"><pre><code data-run="main">df.info()</code></pre></div>
-  <p class="look"><b>Patrz:</b> liczba wierszy i Non-Null Count: mniej niż wierszy = braki.<br>
-  Typ <code>object</code> to tekst → trzeba będzie zakodować (krok 8).<br>
-  <b>Uwaga:</b> kolumna, która powinna mieć liczby (np. Age), a ma typ <code>object</code>.<br>
-  Pandas daje całej kolumnie jeden typ. Wystarczy jeden „?” wśród liczb i cała kolumna staje się tekstem.<br>
-  Wtedy <code>isna()</code> nie liczy „?” jako braku, a <code>median()</code> nie zadziała → <b>otwórz ramkę „Inne braki” niżej</b>, punkt 1.</p>
+  <div class="look"><b>Patrz:</b>
+  <ul>
+    <li>Non-Null Count mniejszy niż liczba wierszy → braki (NaN).</li>
+    <li>Typ <code>object</code> to tekst → zakodujesz w kroku 8.</li>
+    <li><b>Kolumna z liczbami (np. Age) ma typ <code>object</code></b> → w środku siedzi tekst, np. „?”. Wystarczy jeden, żeby cała kolumna stała się tekstem.<br>
+    <code>isna()</code> nie widzi takiego braku, a <code>median()</code> nie zadziała → ramka „Inne braki”, punkt B.</li>
+  </ul></div>
 <div class="code"><pre><code data-run="main">df.describe()</code></pre></div>
-  <p class="look"><b>Patrz:</b> <code>describe()</code> pokazuje tylko kolumny liczbowe. Brakuje tu kolumny z liczbami → jest tekstem, patrz <code>info()</code>.<br>
-  Niemożliwe wartości w min albo max (wiek ujemny, 999) to ukryte braki → ramka „Ukryte braki” niżej.<br>
-  75% to wartość, poniżej której leżą 3/4 danych.<br>
-  Max kilka razy większy niż 75% (Fare: 75% to 31, max 512) → wartości odstające, ramka IQR niżej.<br>
-  Dużo zer: zero możliwe (saldo konta 0) → prawdziwa wartość. Zero niemożliwe (BMI 0, wiek 0 u dorosłych) → ukryty brak → ramka „Ukryte braki” niżej.</p>
-  <details id="j-ukryte" data-toc="Ukryte braki (-1, 999, 0)">
-    <summary>Ukryte braki liczbowe (-1, 999, 0) <span class="extra">spoza rozwiązań</span></summary>
-    <p>Zamień niemożliwe wartości na <code>NaN</code> od razu tutaj (przed <code>isna()</code>, korelacją i podziałem), żeby później uzupełnić je medianą w kroku 6:</p>
-<div class="code"><pre><code data-run="extra">df['Age'] = df['Age'].replace([999, -1], np.nan)
-df.loc[df['BMI'] &lt;= 0, 'BMI'] = np.nan</code></pre></div>
-  </details>
+  <div class="look"><b>Patrz:</b> 75% to wartość, poniżej której leżą 3/4 danych.
+  <ul>
+    <li>Brakuje tu kolumny z liczbami → jest tekstem, bo <code>describe()</code> pokazuje tylko kolumny liczbowe. Patrz <code>info()</code>.</li>
+    <li>Niemożliwa wartość w min albo max (wiek -1 albo 999, BMI 0) → ukryty brak, ramka „Inne braki”, punkt C.</li>
+    <li>Zero możliwe (saldo konta 0, Fare 0) → prawdziwa wartość, zostaw.</li>
+    <li>Max kilka razy większy niż 75% (Fare: 75% to 31, max 512) → wartości odstające, ramka IQR niżej.</li>
+  </ul></div>
 <div class="code"><pre><code data-run="main">df.nunique()</code></pre></div>
-  <p class="look"><b>Patrz:</b> liczba unikalnych wartości w każdej kolumnie:<br>
-  • kolumny stałe (<code>nunique == 1</code>) — nic nie wnoszą, do usunięcia z <code>X</code> (krok 4);<br>
-  • kolumny z literówkami lub różną wielkością liter (np. <code>Sex</code> ma <code>5</code> zamiast <code>2</code>) → ramka „Brudne napisy” niżej;<br>
-  • kolumny niemal unikalne jak ID (<code>nunique</code> bliskie liczbie wierszy) — do usunięcia z <code>X</code> (krok 4).</p>
-  <details id="j-napisy" data-toc="Brudne napisy (Male/male)">
-    <summary>Brudne napisy w kategoriach (wielkość liter, spacje) <span class="extra">spoza rozwiązań</span></summary>
-    <p>Jeśli w jednej kolumnie są np. <code>'male'</code>, <code>'Male'</code>, <code>'MALE'</code>, <code>' male '</code>, to <code>.map({'male': 1, 'female': 0})</code> zamieni <code>'Male'</code> na <code>NaN</code>, a <code>get_dummies</code> zrobi z 2 płci 4 kolumny.<br>
-    Sprawdź co siedzi w kolumnie i wyczyść przed podziałem (<code>NaN</code> zostają jako <code>NaN</code>):</p>
-<div class="code"><pre><code data-run="extra">df['Sex'].unique()</code></pre></div>
-<div class="code"><pre><code data-run="extra">df['Sex'] = df['Sex'].str.strip().str.lower()
-df['Sex'].unique()</code></pre></div>
-    <p>Po takim czyszczeniu w kroku 8 w słowniku <code>map</code> wpisz klucze małymi literami.</p>
-  </details>
+  <div class="look"><b>Patrz:</b> liczba różnych wartości w każdej kolumnie.
+  <ul>
+    <li>1 (kolumna stała) → nic nie wnosi, usunąć z X w kroku 4.</li>
+    <li>Prawie tyle, ile wierszy (ID, imię) → usunąć z X w kroku 4.</li>
+    <li>Więcej, niż powinno być (Sex ma 5 zamiast 2) → literówki albo wielkość liter, ramka „Inne braki”, punkt D.</li>
+  </ul></div>
   <details id="j-obj" data-toc="Statystyki tekstu (object)">
     <summary>W <code>info()</code> są kolumny tekstowe (<code>object</code>) <span class="extra">spoza rozwiązań</span></summary>
     <p>Dla kolumn tekstowych pokazuje liczbę niepustych (<code>count</code>), liczbę unikalnych (<code>unique</code>) oraz najczęstszą wartość (<code>top</code>). Nie uruchamiaj, jeśli w zbiorze są same liczby.</p>
@@ -202,29 +195,58 @@ df['Sex'].unique()</code></pre></div>
   </details>
 <div class="code"><pre><code data-run="main">df.isna().sum()</code></pre></div>
 <div class="code"><pre><code data-run="main">df.isna().mean() * 100</code></pre></div>
-  <p class="look"><b>Patrz:</b> procent braków w każdej kolumnie.<br>
-  Niewiele braków → uzupełnić (krok 6).<br>
-  Większość pusta (Cabin ok. 77%) → usunąć kolumnę (krok 4).</p>
+  <div class="look"><b>Patrz:</b> procent braków w każdej kolumnie.
+  <ul>
+    <li>Niewiele braków → uzupełnić w kroku 6, dopiero po podziale.</li>
+    <li>Większość pusta (Cabin ok. 77%) → usunąć kolumnę w kroku 4.</li>
+  </ul></div>
   <p class="src">Lab 1, Lab 2, Lab 4</p>
 
-  <details id="j-braki" data-toc="Inne braki (?, -)">
-    <summary>Inne braki: „?”, „-”, duplikaty, średniki <span class="extra">spoza rozwiązań</span></summary>
-    <p><b>1. Znajdź tekst w kolumnie z liczbami.</b> W <code>head()</code> go zwykle nie widać, bo siedzi w kilku wierszach.<br>
-    Weź kolumnę, która w <code>info()</code> ma <code>object</code>, a powinna mieć liczby:</p>
+  <details id="j-braki" data-toc="Inne braki (A–E)">
+    <summary>Inne braki: średniki, „?”, -1/999/0, brudne napisy, duplikaty <span class="extra">spoza rozwiązań</span></summary>
+    <p>W rozwiązaniach Lab 1–4 braki były tylko zwykłymi NaN. Ta ramka jest na wypadek innych.<br>
+    Wszystko tu robisz <b>od razu po wczytaniu, przed podziałem</b>. Potem jeszcze raz <code>df.info()</code> i <code>df.isna().sum()</code>.</p>
+
+    <p><b>A. Wszystko w jednej kolumnie</b><br>
+    Znak: <code>head()</code> pokazuje jedną kolumnę typu <code>id;age;bmi</code>, bo plik dzieli średnik, nie przecinek.<br>
+    Zrób: zamiast <code>pd.read_csv('titanic.csv')</code> w pierwszej komórce kroku 2 napisz:</p>
+<div class="code"><pre><code>df = pd.read_csv('plik.csv', sep=';', decimal=',')   # decimal: liczby z przecinkiem, np. 36,6</code></pre></div>
+
+    <p><b>B. Tekst w kolumnie z liczbami („?”, „-”)</b><br>
+    Znak: kolumna, która powinna mieć liczby, w <code>info()</code> ma typ <code>object</code>.<br>
+    Zrób 1: sprawdź, jaki tekst tam siedzi. Powtórz dla każdej takiej kolumny:</p>
 <div class="code"><pre><code data-run="extra">liczby = pd.to_numeric(df['Age'], errors='coerce')   # tekst, którego nie da się zamienić na liczbę, staje się NaN
 df.loc[liczby.isna() &amp; df['Age'].notna(), 'Age'].unique()   # jaki tekst siedzi w kolumnie, np. ['?']</code></pre></div>
-    <p><b>2. Wczytaj jeszcze raz</b> i wpisz znalezione napisy do listy. Lista działa na wszystkie kolumny:</p>
+    <p>Zrób 2: wczytaj plik jeszcze raz i wpisz znalezione napisy do listy. Lista działa na wszystkie kolumny:</p>
 <div class="code"><pre><code data-run="extra">df = pd.read_csv('titanic.csv', na_values=['?', '-', 'N/A', ''])   # te napisy też jako NaN
 df.isna().sum()</code></pre></div>
-    <p><b>3. Duplikaty:</b> od razu po wczytaniu, przed podziałem.</p>
-    <p><b>„Unknown” w kolumnie tekstowej</b> nie musi być brakiem.<br>
+    <p>Sprawdź: w <code>info()</code> ta kolumna ma teraz <code>float64</code>, a w <code>isna().sum()</code> widać jej braki.<br>
+    Jest też A? Wtedy jedno wczytanie: <code>pd.read_csv('plik.csv', sep=';', decimal=',', na_values=['?', '-'])</code>.</p>
+    <p><b>Nie myl:</b> „Unknown” w kolumnie tekstowej nie musi być brakiem.<br>
     W stroke (smoking_status) to 30% danych i w rozwiązaniu Lab 2 zostało osobną kategorią.<br>
     Zamiana na NaN i moda wpisałyby „never smoked” ponad 1500 osobom. Dlatego „Unknown” dopisz do listy tylko w kolumnie liczbowej.</p>
+
+    <p><b>C. Ukryte braki liczbowe (-1, 999, 0)</b><br>
+    Znak: w <code>describe()</code> min albo max to wartość niemożliwa (wiek -1 albo 999, BMI 0).<br>
+    <code>na_values</code> tu nie pomoże, bo to liczba, nie tekst. Zamień ją na NaN:</p>
+<div class="code"><pre><code data-run="extra">df['Age'] = df['Age'].replace([999, -1], np.nan)   # konkretne niemożliwe wartości
+df.loc[df['BMI'] &lt;= 0, 'BMI'] = np.nan   # wszystko od 0 w dół</code></pre></div>
+    <p>Potem ten brak uzupełnisz medianą w kroku 6 jak każdy inny.</p>
+
+    <p><b>D. Brudne napisy (male, Male, „ male ”)</b><br>
+    Znak: <code>nunique()</code> albo <code>unique()</code> pokazuje więcej kategorii, niż powinno być.<br>
+    Inaczej <code>map({'male': 1, 'female': 0})</code> zrobi z „Male” NaN, a <code>get_dummies</code> zrobi z 2 płci 4 kolumny. Zrób:</p>
+<div class="code"><pre><code data-run="extra">df['Sex'].unique()</code></pre></div>
+<div class="code"><pre><code data-run="extra">df['Sex'] = df['Sex'].str.strip().str.lower()   # bez spacji na brzegach, małe litery; NaN zostaje NaN
+df['Sex'].unique()</code></pre></div>
+    <p>W kroku 8 w słowniku <code>map</code> wpisz klucze małymi literami.</p>
+
+    <p><b>E. Duplikaty</b><br>
+    Znak: <code>df.duplicated().sum()</code> większe od 0.<br>
+    Zrób: usuń je przed podziałem, inaczej ten sam wiersz trafi do treningowego i testowego.</p>
 <div class="code"><pre><code data-run="extra">df.duplicated().sum()</code></pre></div>
 <div class="code"><pre><code data-run="extra">df = df.drop_duplicates()</code></pre></div>
-    <p>Wszystko w jednej kolumnie:</p>
-<div class="code"><pre><code>df = pd.read_csv('plik.csv', sep=';', decimal=',')</code></pre></div>
-    <p class="next"><b>Dalej:</b> to zastępuje pierwszą komórkę kroku 2. Potem od <code>df.info()</code> normalnie.</p>
+    <p class="next"><b>Dalej:</b> <code>df.info()</code> i <code>df.isna().sum()</code> jeszcze raz, potem krok 3.</p>
   </details>
 
   <details id="j-iqr" data-toc="Wartości odstające (IQR)">
@@ -287,11 +309,13 @@ y = df['Survived']
 X.head()</code></pre></div>
 <div class="code"><pre><code data-run="main">y.value_counts(normalize=True) * 100</code></pre></div>
   <div class="check"><b>Sprawdź:</b> w X nie ma kolumny y, a y ma dokładnie dwie wartości (regresja logistyczna potrzebuje dwóch klas).</div>
-  <p class="look"><b>Patrz:</b> procent każdej klasy.<br>
-  Mniej więcej po równo → accuracy jest w porządku.<br>
-  Jedna klasa wyraźnie mniejsza → <code>class_weight='balanced'</code> (krok 10) i recall, F1 zamiast accuracy (krok 11).<br>
-  Sztywnej granicy nie ma. W rozwiązaniach Lab 4: titanic 62/38 bez <code>balanced</code>; water 61/39, bank 80/20, stroke 95/5 z <code>balanced</code>.<br>
-  Nie wiesz? Uruchom model z <code>balanced</code> i bez, wybierz ten z lepszym recall i F1, napisz dlaczego.</p>
+  <div class="look"><b>Patrz:</b> procent każdej klasy.
+  <ul>
+    <li>Mniej więcej po równo → accuracy jest w porządku.</li>
+    <li>Jedna klasa wyraźnie mniejsza → <code>class_weight='balanced'</code> (krok 10) i recall, F1 zamiast accuracy (krok 11).</li>
+    <li>Sztywnej granicy nie ma. W rozwiązaniach Lab 4: titanic 62/38 bez <code>balanced</code>; water 61/39, bank 80/20, stroke 95/5 z <code>balanced</code>.</li>
+    <li>Nie wiesz? Uruchom model z <code>balanced</code> i bez, wybierz ten z lepszym recall i F1, napisz dlaczego.</li>
+  </ul></div>
   <details id="j-ybrak" data-toc="Braki w y">
     <summary>W kolumnie y są braki <span class="extra">spoza rozwiązań</span></summary>
     <p>y nie uzupełniamy: to odpowiedź, której model ma się nauczyć, więc zgadywanie jej psuje dane.<br>
@@ -354,24 +378,11 @@ X_train[missing_col] = X_train[missing_col].fillna(median)
 X_test[missing_col] = X_test[missing_col].fillna(median)</code></pre></div>
     <p class="src">Lab 4, samodzielne 2 (water)</p>
   </details>
-</section>
-
-<section id="s7">
-  <h2>7. Grupowanie i nowe cechy</h2>
-  <p class="po"><b>Po co:</b> grupa zamienia liczbę na kategorię, np. wiek → Dziecko, Młody…<br>
-  Robimy po uzupełnieniu (brak dałby pustą grupę) i przed skalowaniem (granice są w latach).</p>
-  <p class="change"><b>Zmień:</b> kolumnę, granice <code>bins</code> i nazwy <code>labels</code> — bierzesz je z treści zadania.<br>
-  Zapis (0, 30] znaczy: większe od 0, do 30 włącznie. Tak dzieli <code>pd.cut</code> domyślnie, więc (0, 30], (30, 45] → <code>bins = [0, 30, 45, …]</code>.<br>
-  <code>labels</code> ma o jeden element mniej niż <code>bins</code>. Nazwy przepisz z zadania.<br>
-  <b>FamilySize</b> to cecha tylko dla titanic: pomiń tę komórkę, jeśli zadanie jej nie każe.<br>
-  <b>Usuń</b> kolumnę, z której zrobiono grupy (Age), bo grupa niesie tę samą informację. Tak zrobiono w Lab 4, model 2.<br>
-  <b>Zadanie nie każe grupować?</b> Pomiń ten krok.
-  Wtedy w kroku 8 usuń <code>'AgeGroup'</code> z <code>category_columns</code>, a w kroku 9 dodaj Age, SibSp, Parch do <code>num_col</code>.</p>
   <details id="j-dwa" data-toc="Dwa modele (.copy)">
     <summary>Zadanie każe porównać model bez nowych cech i z nimi</summary>
     <p><b>Plan w 3 ruchach:</b></p>
     <ol>
-      <li>Tu, przed krokiem 7, zrób kopię danych <b>bez</b> nowych cech (blok niżej). To będzie Model 1.</li>
+      <li>Teraz, po uzupełnieniu braków, zrób kopię danych <b>bez</b> nowych cech (blok niżej). To będzie Model 1.</li>
       <li>Idź dalej normalnie: kroki 7–11 na <code>X_train</code>. To jest Model 2, <b>z</b> nowymi cechami.</li>
       <li>Po kroku 11 otwórz ramkę <a href="#j-dwa2" class="jump">„Model 1 i porównanie”</a>: tam gotowy kod dla kopii i porównanie metryk.</li>
     </ol>
@@ -380,6 +391,21 @@ X_test1 = X_test.copy()</code></pre></div>
     <p class="next"><b>Dalej:</b> krok 7 normalnie.</p>
     <p class="src">Lab 4, ćw. 1 (model 1 i 2) i samodzielne 1</p>
   </details>
+</section>
+
+<section id="s7">
+  <h2>7. Grupowanie i nowe cechy</h2>
+  <p class="po"><b>Po co:</b> grupa zamienia liczbę na kategorię, np. wiek → Dziecko, Młody…<br>
+  Robimy po uzupełnieniu (brak dałby pustą grupę) i przed skalowaniem (granice są w latach).</p>
+  <div class="change"><b>Zmień:</b>
+  <ul>
+    <li><b>Kolumna, <code>bins</code>, <code>labels</code></b> — z treści zadania.</li>
+    <li>Zapis (0, 30] znaczy: większe od 0, do 30 włącznie. Tak dzieli <code>pd.cut</code> domyślnie, więc (0, 30], (30, 45] → <code>bins = [0, 30, 45, …]</code>.</li>
+    <li><code>labels</code> ma o jeden element mniej niż <code>bins</code>. Nazwy przepisz z zadania.</li>
+    <li><b>FamilySize</b> to cecha tylko dla titanic: pomiń tę komórkę, jeśli zadanie jej nie każe.</li>
+    <li><b>Usuń</b> kolumnę, z której zrobiono grupy (Age), bo grupa niesie tę samą informację. Tak zrobiono w Lab 4, model 2.</li>
+    <li><b>Zadanie nie każe grupować?</b> Pomiń ten krok. Wtedy w kroku 8 usuń <code>'AgeGroup'</code> z <code>category_columns</code>, a w kroku 9 dodaj Age, SibSp, Parch do <code>num_col</code>.</li>
+  </ul></div>
 <div class="code"><pre><code data-run="main">bins = [0, 18, 35, 60, 100]
 labels = ['Dziecko', 'Młody', 'Dorosły', 'Senior']
 X_train['AgeGroup'] = pd.cut(X_train['Age'], bins=bins, labels=labels)
@@ -580,7 +606,7 @@ plt.show()</code></pre></div>
   <p class="src">Lab 4, ćw. 1</p>
   <details id="j-dwa2" data-toc="Model 1 i porównanie">
     <summary>Dwa modele: Model 1 bez nowych cech i porównanie</summary>
-    <p><b>Kiedy:</b> w kroku 7 zrobiono kopię <code>X_train1</code>, <code>X_test1</code> (<a href="#j-dwa" class="jump">ramka „Dwa modele”</a>).</p>
+    <p><b>Kiedy:</b> na końcu kroku 6 zrobiono kopię <code>X_train1</code>, <code>X_test1</code> (<a href="#j-dwa" class="jump">ramka „Dwa modele”</a>).</p>
     <p>Kroki 8–10 na kopii, w jednej komórce. Bez kroku 7, więc Age, SibSp i Parch zostają liczbami i też je skalujemy.</p>
 <div class="code"><pre><code data-run="keep"># Model 1: bez nowych cech
 X_train1['Sex'] = X_train1['Sex'].map(s_mapping)
