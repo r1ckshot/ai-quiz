@@ -243,13 +243,14 @@ plt.show()</code></pre></div>
   <p class="look"><b>Patrz:</b> więcej niż 0 → zapisz: „duplikaty: 20, do usunięcia przed podziałem”. Usuniesz w kroku 4.</p>
 <div class="code"><pre><code data-run="main">df.isna().sum()</code></pre></div>
   <p class="look"><b>Patrz:</b> ile pustych komórek (NaN) w każdej kolumnie. „?”, -1 i wartości poza zakresem jeszcze się tu nie liczą: staną się NaN w kroku 4.</p>
-  <p>Przykład do Markdown, gdy zadanie każe zidentyfikować nieprawidłowości:</p>
+  <p>Szablon do Markdown, gdy zadanie każe zidentyfikować nieprawidłowości.<br>
+  W <code>[ ]</code> jest, skąd wziąć liczby: zamień nawias na swoje wartości. Punkty, których w twoich danych nie ma, usuń.</p>
 <div class="code"><pre><code>Nieprawidłowości:
-- braki (NaN): Age 177, Embarked 2;
-- „?” w Age (15 razy), do zamiany na NaN;
-- wartości poza zakresem: Age 3 (poza 0–100), do zamiany na NaN;
-- różne zapisy tej samej wartości w Sex (male, Male), do ujednolicenia;
-- duplikaty: 20 wierszy, do usunięcia przed podziałem.</code></pre></div>
+- braki (NaN): [kolumna i liczba z df.isna().sum(), tylko te większe od 0];
+- tekst w kolumnie z liczbami: [kolumna, jaki tekst i ile razy, z ramki „Jaki tekst w liczbach”], do zamiany na NaN;
+- wartości poza zakresem: [kolumna, ile, jaki zakres, z ramki „Poza zakresem”], do zamiany na NaN;
+- różne zapisy tej samej wartości: [kolumna i zapisy z value_counts(), np. DC i „  DC ”], do ujednolicenia;
+- duplikaty: [liczba z df.duplicated().sum()] wierszy, do usunięcia przed podziałem.</code></pre></div>
   <p class="src">Lab 1, Lab 2, Lab 4; W03, slajdy 67–72</p>
 </section>
 
@@ -306,7 +307,7 @@ plt.show()</code></pre></div>
     Ta sama kategoria kilka razy („DC”, „ dc ”) → brudne napisy, popraw w kroku 4.</p>
     <p class="src"><code>plt.bar</code>: Lab 3 (stroke, AgeGroup)</p>
   </details>
-  <p>Przykład zdania do Markdown:</p>
+  <p>Przykład z titanic. Napisz to samo o swoich cechach, z twoich wykresów:</p>
 <div class="code"><pre><code>Mediana Fare jest wyższa u osób, które przeżyły, ale pudełka częściowo się nakładają, więc Fare może pomóc rozróżnić klasy.
 Histogramy Age w obu klasach prawie się pokrywają, więc Age słabo różni klasy.</code></pre></div>
   <p class="src">Lab 1, Lab 2, Lab 4; W03, slajdy 70, 73–80</p>
@@ -382,9 +383,11 @@ df['miesiac'].isna().sum()</code></pre></div>
   <p class="check"><b>Sprawdź:</b> kolumny z liczbami mają typ int albo float, y ma typ int.</p>
 <div class="code"><pre><code data-run="main">df.isna().sum()</code></pre></div>
   <p class="look"><b>Patrz:</b> teraz braki liczą się razem z „?” i wartościami poza zakresem.</p>
-  <p>Przykład zdania do Markdown:</p>
-<div class="code"><pre><code>„?” w Age i wartości poza zakresem 0–100 zamieniono na NaN, bo to błędy, a nie prawdziwe wartości.
-Usunięto ... duplikatów przed podziałem, żeby ten sam wiersz nie trafił do obu zbiorów.
+  <p>Szablon do Markdown. Zostaw tylko zdania o tym, co naprawiałeś:</p>
+<div class="code"><pre><code>Ujednolicono zapis w [kolumny tekstowe]: bez spacji na brzegach, małe litery.
+[Tekst w liczbach, np. „?”] i wartości poza zakresem w [kolumny] zamieniono na NaN, bo to błędy, a nie prawdziwe wartości.
+Usunięto [liczba] duplikatów przed podziałem, żeby ten sam wiersz nie trafił do obu zbiorów.
+y zamieniono na 0 i 1, klasa [szukana] = 1.
 Te poprawki nie liczą nic z danych, więc nie ma wycieku. Braki uzupełniono dopiero po podziale.</code></pre></div>
 </section>
 
@@ -437,7 +440,7 @@ y = df['Survived']
 X.head()</code></pre></div>
 <div class="code"><pre><code data-run="main">y.value_counts()</code></pre></div>
   <div class="check"><b>Sprawdź:</b> w X nie ma kolumny y, a y ma dokładnie dwie wartości: 0 i 1.</div>
-  <p>Przykład zdania do Markdown:</p>
+  <p>Przykład z titanic. Wymień swoje usunięte kolumny i powód:</p>
 <div class="code"><pre><code>Usunięto PassengerId (numer wiersza), Name i Ticket (inne w każdym wierszu) oraz Cabin (ok. 77% braków).</code></pre></div>
   <p class="src">Lab 4, ćw. 1 i samodzielne 3–4</p>
 </section>
@@ -486,10 +489,11 @@ X_test['Embarked'] = X_test['Embarked'].fillna(embarked_val)</code></pre></div>
 print('Rozmiary:', X_train.shape, X_test.shape)</code></pre></div>
   <div class="check"><b>Sprawdź:</b> braki 0 i 0.<br>
   Nie zera → uruchom <code>X_train.isna().sum()</code>. Kolumna z liczbą większą od 0 nie jest uzupełniona: dodaj dla niej komórkę z medianą albo modą.</div>
-  <p>Przykład zdania do Markdown:</p>
-<div class="code"><pre><code>Braki w Age (137 w treningowym, 40 w testowym) uzupełniono medianą z treningowego (28.5).
-Mediana jest odporna na wartości odstające.
-Test uzupełniono tą samą wartością, żeby nie było wycieku danych.</code></pre></div>
+  <p>Szablon do Markdown. Jedno zdanie na kolumnę albo grupę kolumn:</p>
+<div class="code"><pre><code>Braki w [kolumny liczbowe] uzupełniono medianą z treningowego, bo [rozkład skośny / są wartości odstające].
+Braki w [kolumny tekstowe] uzupełniono modą (dominantą) z treningowego, bo to kategorie.
+Test uzupełniono tymi samymi wartościami, żeby nie było wycieku danych.
+Po uzupełnieniu: braki 0 i 0, treningowy [rozmiar], testowy [rozmiar].</code></pre></div>
   <p class="src">Lab 4, ćw. 1; Lab 2, PDF, „Metody uzupełniania brakujących danych”; W03, slajd 87</p>
   <details id="j-kilka" data-toc="Kilka kolumn naraz">
     <summary>Kilka kolumn liczbowych z brakami naraz</summary>
@@ -680,8 +684,8 @@ X_test[skosne] = pt.transform(X_test[skosne])   # parametry tylko z treningowego
 X_train[skosne].skew()</code></pre></div>
     <p class="check"><b>Sprawdź:</b> skew bliżej 0 niż przed przekształceniem.</p>
     <p>Przykład zdania do Markdown:</p>
-<div class="code"><pre><code>Fare miała skośność 4.8, a GaussianNB zakłada rozkład normalny w klasach.
-Zastosowano PowerTransformer dopasowany na treningowym, skośność spadła do ...</code></pre></div>
+<div class="code"><pre><code>[Kolumny z listy skosne] miały skośność [wartości z s], a GaussianNB zakłada rozkład normalny w klasach.
+Zastosowano PowerTransformer dopasowany na treningowym, skośność spadła do [wartości z ostatniej komórki].</code></pre></div>
     <p class="src">dokumentacja scikit-learn (GaussianNB, PowerTransformer)</p>
   </details>
   <details id="j-minmax" data-toc="Min-Max (0–1)">
